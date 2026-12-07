@@ -1,5 +1,40 @@
 The beo4 encoder/decoder was integrated into the ESPHome `remote_base` component. See details --> pull request [#8307](https://github.com/esphome/esphome/pull/8307)
 
+## Standalone Beo4 to LG TV bridge
+
+[`esp32-beo4-lg.yaml`](esphome/config/esp32-beo4-lg.yaml) translates Beo4
+commands to LG TV IR without Wi-Fi or Home Assistant. With ESPHome 2025.12 or
+later, run from `examples/esp32_beo4_esphome` and flash over USB:
+
+```sh
+esphome run esphome/config/esp32-beo4-lg.yaml
+```
+
+The default board is an ESP32-C3. Connect the TSOP7000 receiver's OUT to
+GPIO21, VS to 3.3 V and GND to ESP32 ground. Check the receiver datasheet for
+pinout and supply filtering; never connect a 5 V receiver output directly to
+an ESP32 GPIO. GPIO21 may be reserved for USB serial on some C3 boards; check
+your board's pinout and change `beo_rx_pin` if needed.
+
+Connect GPIO4 to a 940–950 nm IR LED aimed at the TV. For a short-range test,
+GPIO4 can drive the LED through a 330 Ω resistor: GPIO4 → resistor → LED anode
+(usually the long leg), LED cathode → GND. This provides only a few mA and
+range may be limited. For greater range use a transistor or logic-level MOSFET
+driver and a resistor sized for the LED and supply. Never connect a high-current
+LED directly to a GPIO. Change `lg_tx_pin` if needed; the configured output is
+active high. An ordinary visible onboard LED cannot transmit infrared.
+
+Select TV on the Beo4. TV and standby send discrete LG power-on and power-off
+codes; digits, volume, mute/stop, arrows, GO, red/back, blue/home, exit and
+menu map to their LG equivalents. All-source standby also turns the TV off;
+other sources are ignored. YouTube and Jellyfin have no universal IR equivalent
+and are not included. Edit `includes/beo4_lg.h` to change mappings.
+
+LG commands vary by model. Check the LED's polarity, line of sight and your
+TV's remote codes if the TV does not respond. The [LG IR code reference](https://gscs-b2c.lge.com/downloadFile?fileId=vPb7kFH8uGkvXQaoxsfToQ)
+and [discrete power codes](https://gist.github.com/gersilex/1df3b881e219d04f0456)
+are the sources for these mappings. USB is required for updates and logs.
+
 Create `esphome/config/secrets.yaml` with your Wi-Fi credentials, OTA password,
 and ESPHome API encryption key before using the receiver or transmitter:
 

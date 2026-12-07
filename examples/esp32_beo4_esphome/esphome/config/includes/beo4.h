@@ -1,3 +1,7 @@
+#pragma once
+
+#include <cstdint>
+
 // beo4 source codes
 constexpr uint8_t BEO_SRC_VIDEO        = 0x00;
 constexpr uint8_t BEO_SRC_AUDIO        = 0x01;

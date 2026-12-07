@@ -31,6 +31,8 @@ Using the MQTT auto discovery feature for Home Assistant integration.
 ## 1.4 Home Assistant ESPHome device [examples/esp32_beo4_esphome](examples/esp32_beo4_esphome)
 Recently the beo4 encoder/decoder was integrated into the ESPHome `remote_base` component.
 
+For direct LG TV control without Home Assistant, see the [standalone Beo4-to-LG IR bridge](examples/esp32_beo4_esphome/README.md#standalone-beo4-to-lg-tv-bridge).
+
 
 # 2. TSOP7000 Issues
 The Bang & Olufsen IR remote control Beo4 works with a carrier frequency of 455kHz. A suitable decoder device is the TSOP7000 from Vishay. However, the

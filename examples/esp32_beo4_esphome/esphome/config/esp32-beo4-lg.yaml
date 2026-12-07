@@ -1,0 +1,69 @@
+substitutions:
+  device_name: beo4-c3-lg
+  beo_rx_pin: GPIO21
+  lg_tx_pin: GPIO4
+
+esphome:
+  name: ${device_name}
+  comment: Standalone Beo4 to LG TV infrared bridge
+  includes:
+    - includes/beo4.h
+    - includes/beo4_lg.h
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  level: DEBUG
+
+remote_transmitter:
+  id: lg_ir
+  pin:
+    number: ${lg_tx_pin}
+    inverted: false
+  carrier_duty_percent: 50%
+  non_blocking: false
+  eot_level: false
+
+remote_receiver:
+  pin:
+    number: ${beo_rx_pin}
+    inverted: true
+  idle: 30ms
+  dump: beo4
+  on_beo4:
+    then:
+      - lambda: |-
+          if (x.repeats == 0) {
+            return;
+          }
+          const int16_t command = beo4_to_lg_command(x.source, x.command);
+          if (command < 0) {
+            return;
+          }
+          // Repeat held volume and navigation, never power, mute or digits.
+          int count = 1;
+          if (beo4_lg_repeatable(x.command) && x.repeats > 1) {
+            count = x.repeats > 10 ? 10 : x.repeats;
+          }
+          id(send_lg).execute(command, count);
+
+script:
+  - id: send_lg
+    mode: queued
+    max_runs: 16
+    parameters:
+      command: int
+      count: int
+    then:
+      - repeat:
+          count: !lambda 'return count;'
+          then:
+            - remote_transmitter.transmit_nec:
+                transmitter_id: lg_ir
+                address: 0xFB04
+                command: !lambda 'return command | ((command ^ 0xFF) << 8);'
+            - delay: 45ms
