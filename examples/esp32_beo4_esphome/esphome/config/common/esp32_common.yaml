@@ -8,15 +8,6 @@ wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_pass
 
-  manual_ip:
-    static_ip: ${ip}
-    gateway: !secret gateway
-    subnet: !secret subnet
-
-  ap:
-    ssid: ${device_name}
-    password: !secret esp_pass
-
 # esphome API settings
 api:
   encryption:
@@ -26,9 +17,6 @@ api:
 ota:
   - platform: esphome
     password: !secret esp_pass
-
-# fallback 
-captive_portal:
 
 web_server:
   port: 80
@@ -42,8 +30,8 @@ time:
 sensor:
   - platform: uptime
     id: uptime_sec
-    
-    # Device uptime 
+
+    # Device uptime
   - platform: template
     id: uptime_timestamp
     name: "Uptime"
@@ -57,16 +45,16 @@ sensor:
       );
       return timestamp;
 
-    #Device wifi signal
+    # Device wifi signal
   - platform: wifi_signal
     name: Wifi RSSI
     id: id_wifi_rssi
     device_class: signal_strength
-    state_class: measurement 
+    state_class: measurement
     entity_category: diagnostic
     update_interval: 60s
 
-binary_sensor: 
+binary_sensor:
   - platform: status
     id: id_status
     name: "Status"

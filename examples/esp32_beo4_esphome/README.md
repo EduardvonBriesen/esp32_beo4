@@ -1,5 +1,21 @@
 The beo4 encoder/decoder was integrated into the ESPHome `remote_base` component. See details --> pull request [#8307](https://github.com/esphome/esphome/pull/8307)
 
+Create `esphome/config/secrets.yaml` with your Wi-Fi credentials, OTA password,
+and ESPHome API encryption key before using the receiver or transmitter:
+
+```yaml
+wifi_ssid: "your-wifi-ssid"
+wifi_pass: "your-wifi-password"
+esp_pass: "your-ota-password"
+esp_apikey: "your-base64-api-key"
+```
+
+Both examples use DHCP. The receiver uses GPIO32 for the TSOP7000; change the
+pin in `esp32-beo4-rx.yaml` if your wiring differs.
+
+`esphome/config/automation.yaml` is a Home Assistant automation for an LG TV.
+Replace its device and entity IDs with those from your own Home Assistant setup.
+
 ## 1. Beo4 Receiver  [esp32-beo4-rx.yaml](esphome/config/esp32-beo4-rx.yaml)
 - set `external_component` to get the beo4 decoder within `remote_base` component
 - set `binary_sensor` to get an sensor of an explicte beo4 IR remote control button, e.g. audio standby
@@ -31,7 +47,7 @@ binary_sensor:
 
 remote_receiver:
 - pin:
-    number: GPIO34
+    number: GPIO32
     inverted: true  # tsop7000 output is active-low
   idle: 30ms        # twice the longest data-pulse
   dump: beo4        # dump output

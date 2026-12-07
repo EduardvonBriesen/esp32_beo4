@@ -1,0 +1,208 @@
+alias: Beo Remote
+description: Control LG TV using the Beo remote
+trigger:
+  - platform: state
+    entity_id: sensor.esp32_beo4_rx_numbeocode
+conditions:
+  # Only act if beoSource is set to "video"
+  - condition: state
+    entity_id: sensor.esp32_beo4_rx_beosource
+    state: video
+action:
+  - choose:
+      # TV ON Command
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: tv-on
+        sequence:
+          - device_id: 4950f036ea77d376402a67a2837f3ead
+            domain: button
+            entity_id: 9164f49db91958e4262754541bba06fa
+            type: press
+
+      # Standby Command (Turn Off TV)
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: standby
+        sequence:
+          - target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+            action: media_player.turn_off
+
+      # Volume Up Command
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: vol++
+        sequence:
+          - service: media_player.volume_up
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+
+      # Volume Down Command
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: vol--
+        sequence:
+          - service: media_player.volume_down
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+
+      # Mute Command
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: stop
+        sequence:
+          - service: media_player.toggle_mute
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+
+      # Navigation - LEFT
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: left
+        sequence:
+          - action: webostv.button
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+            data:
+              button: LEFT
+
+      # Navigation - RIGHT
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: right
+        sequence:
+          - action: webostv.button
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+            data:
+              button: RIGHT
+
+      # Navigation - UP
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: up
+        sequence:
+          - action: webostv.button
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+            data:
+              button: UP
+
+      # Navigation - DOWN
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: down
+        sequence:
+          - action: webostv.button
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+            data:
+              button: DOWN
+
+      # GO / ENTER Command
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: go
+        sequence:
+          - action: webostv.button
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+            data:
+              button: ENTER
+
+      # Red Button -> BACK
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: red
+        sequence:
+          - action: webostv.button
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+            data:
+              button: BACK
+
+      # Blue Button -> HOME
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: blue
+        sequence:
+          - action: webostv.button
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+            data:
+              button: HOME
+
+      # Exit Button
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: exit
+        sequence:
+          - action: webostv.button
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+            data:
+              button: EXIT
+
+      # Menu Button
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: menu
+        sequence:
+          - action: webostv.button
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+            data:
+              button: MENU
+
+      # YouTube Button
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: sat-on
+        sequence:
+          - action: media_player.select_source
+            metadata: {}
+            data:
+              source: YouTube
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+      - conditions:
+          - condition: state
+            entity_id: sensor.esp32_beo4_rx_beocommand
+            state: dvd-on
+        sequence:
+          - action: media_player.select_source
+            metadata: {}
+            data:
+              source: Jellyfin
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+
+      # Numbers (0 to 9)
+      - conditions:
+          - condition: template
+            value_template: >
+              {{ states('sensor.esp32_beo4_rx_beocommand') in ['num-0', 'num-1', 'num-2', 'num-3', 'num-4', 
+                                                                'num-5', 'num-6', 'num-7', 'num-8', 'num-9'] }}
+        sequence:
+          - action: webostv.button
+            target:
+              device_id: 9bfc67ad0f74fb268254cc2b7d8d24d4
+            data:
+              button: "{{ states('sensor.esp32_beo4_rx_beocommand').replace('num-', '') }}"
+mode: single

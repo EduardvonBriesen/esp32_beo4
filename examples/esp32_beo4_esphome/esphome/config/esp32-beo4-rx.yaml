@@ -1,22 +1,21 @@
 substitutions:
-  device_name:   "esp32-beo4-rx"
-  friendly_name: "esp32-beo4-rx"
-  ip: 192.168.178.77
-  
+  device_name: "esp32-beo4-rx"
+  friendly_name: "BEO4 ESP32"
+
 packages:
   esp32_common: !include common/esp32_common.yaml
-  esp32_temp:   !include common/esp32_temp.yaml
-  esp32_debug:  !include common/esp32_debug.yaml
+  esp32_temp: !include common/esp32_temp.yaml
+  esp32_debug: !include common/esp32_debug.yaml
 
 external_components:
   - source: github://pr#8307
-    components: [ remote_base ]
+    components: [remote_base]
 
 esphome:
   name: ${device_name}
   friendly_name: ${device_name}
   comment: B&O beo4 receiver
-  includes: 
+  includes:
     - includes/beo4.h
 
 esp32:
@@ -68,30 +67,30 @@ binary_sensor:
     name: "beo4 audio standby"
     filters:
       - delayed_off: 500ms
-    beo4: 
+    beo4:
       source: 0x01
       command: 0x0c
 
 remote_receiver:
-- pin:
-    number: GPIO34
-    inverted: true  # tsop7000 output is active-low
-  idle: 30ms        # twice the longest data-pulse
-  dump: beo4        # dump output
-  on_beo4:
-    then:
-      - lambda: |-
-          auto beo_rpt=x.repeats;
-          auto beo_src=x.source;
-          auto beo_cmd=x.command;
-          int32_t beo_code = ((int32_t)(beo_src)<<8) + (int32_t)beo_cmd;
-          const char* str_beo_src=beo_src_tbl(beo_src);
-          const char* str_beo_cmd=beo_cmd_tbl(beo_cmd);
-          id(id_beoCnt) +=1; 
-          auto beo_cnt=id(id_beoCnt);
-          id(id_beoCode).publish_state(beo_code);
-          id(id_beoSource).publish_state(str_beo_src); 
-          id(id_beoCommand).publish_state(str_beo_cmd); 
-          id(id_beoRepeats).publish_state(beo_rpt);
-          id(id_numBeoCode).publish_state(beo_cnt);
-          ESP_LOGI("main","%3d %s %s %d", beo_cnt, str_beo_src, str_beo_cmd, beo_rpt);
+  - pin:
+      number: GPIO32
+      inverted: true # tsop7000 output is active-low
+    idle: 30ms # twice the longest data-pulse
+    dump: beo4 # dump output
+    on_beo4:
+      then:
+        - lambda: |-
+            auto beo_rpt=x.repeats;
+            auto beo_src=x.source;
+            auto beo_cmd=x.command;
+            int32_t beo_code = ((int32_t)(beo_src)<<8) + (int32_t)beo_cmd;
+            const char* str_beo_src=beo_src_tbl(beo_src);
+            const char* str_beo_cmd=beo_cmd_tbl(beo_cmd);
+            id(id_beoCnt) +=1;
+            auto beo_cnt=id(id_beoCnt);
+            id(id_beoCode).publish_state(beo_code);
+            id(id_beoSource).publish_state(str_beo_src);
+            id(id_beoCommand).publish_state(str_beo_cmd);
+            id(id_beoRepeats).publish_state(beo_rpt);
+            id(id_numBeoCode).publish_state(beo_cnt);
+            ESP_LOGI("main","%3d %s %s %d", beo_cnt, str_beo_src, str_beo_cmd, beo_rpt);
